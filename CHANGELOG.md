@@ -6,6 +6,8 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-21
+
 ### Added
 
 - **Settings → Tools → direnv** now has an **Apply environment to the built-in terminal** option
@@ -355,7 +357,8 @@ All notable changes to this plugin are documented here. The format follows
 - direnv is not executed at all in projects that have not been trusted.
 - Environment values are never written to logs, run configurations, or any file under `.idea/`.
 
-[unreleased]: https://github.com/salatmaster/direnv-jetbrains-plugin/compare/v0.4.1...HEAD
+[unreleased]: https://github.com/salatmaster/direnv-jetbrains-plugin/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/salatmaster/direnv-jetbrains-plugin/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/salatmaster/direnv-jetbrains-plugin/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/salatmaster/direnv-jetbrains-plugin/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/salatmaster/direnv-jetbrains-plugin/compare/v0.3.1...v0.3.2
