@@ -1,9 +1,7 @@
 package io.github.salatmaster.direnv.rust
 
-import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import io.github.salatmaster.direnv.toolchain.ToolchainMachine
-import org.rust.cargo.CargoConfig
 import org.rust.cargo.project.workspace.StandardLibrary
 import org.rust.cargo.toolchain.RsToolchainProvider
 import org.rust.cargo.toolchain.tools.rustup
@@ -57,18 +55,19 @@ class DirenvRustToolchainAcceptanceTest : BasePlatformTestCase() {
 
     fun `test the standard library sources offered are ones the Rust plugin accepts`() {
         val temp = Files.createTempDirectory("rust-sources").toRealPath()
-        VfsRootAccess.allowRootAccess(testRootDisposable, temp.toString())
         val library = temp.resolve("rust-lib-src")
         val checkout = temp.resolve("rust")
-        for (crate in listOf("core", "alloc", "std")) {
-            for (dir in listOf(library, checkout.resolve("library"))) {
+        for (dir in listOf(library, checkout.resolve("library"))) {
+            for (crate in listOf("core", "alloc", "std")) {
                 Files.createDirectories(dir.resolve(crate).resolve("src")).resolve("lib.rs").let(Files::createFile)
             }
+            Files.createFile(dir.resolve("Cargo.toml"))
         }
 
-        for (sources in listOf(library, checkout)) {
+        for ((sources, expectedSrcDir) in listOf(library to library, checkout to checkout.resolve("library"))) {
             assertTrue(DirenvRustToolchains.isStandardLibrary(sources))
-            assertNotNull(StandardLibrary.fromPath(project, sources.toString(), null, CargoConfig.DEFAULT))
+            assertEquals(expectedSrcDir, StandardLibrary.findSrcDir(sources))
+            assertTrue(StandardLibrary.looksLikeValidStdlibDir(sources))
         }
     }
 }

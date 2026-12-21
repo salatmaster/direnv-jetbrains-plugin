@@ -135,8 +135,7 @@ The status bar then shows `direnv +5/~2/-0`: variables added, changed and remove
 open the `.envrc`, or to see what was applied.
 
 **Requirements:** IntelliJ IDEA, PyCharm, GoLand, WebStorm, RustRover, CLion, PhpStorm or RubyMine,
-2026.1 or newer. Verified against IDEA Community, IDEA Ultimate, PyCharm Community and RustRover. The
-2026.1 floor is the first release whose terminal works correctly across machine boundaries such as WSL.
+2026.3 or newer. Verified against IntelliJ IDEA, PyCharm and RustRover.
 
 ## How it compares
 
@@ -351,7 +350,7 @@ disclose which service a project talks to.
 ./gradlew runIde        # sandbox IDE with the plugin installed
 ```
 
-The build provisions its own JDK 21, so a clean checkout builds without installing anything first.
+The build provisions its own JDK 25, so a clean checkout builds without installing anything first.
 [CONTRIBUTING.md](CONTRIBUTING.md) covers the module layout, how to add support for another IDE, and
 the rules a change must not break. Release notes are in [CHANGELOG.md](CHANGELOG.md).
 [direnv-vscode](https://github.com/direnv/direnv-vscode) served as the reference for direnv's behaviour.

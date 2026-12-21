@@ -1,12 +1,16 @@
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 
 plugins {
     id("org.jetbrains.intellij.platform.module")
     alias(libs.plugins.kotlin)
 }
 
-kotlin { jvmToolchain(21) }
+kotlin {
+    jvmToolchain(25)
+    compilerOptions { jvmDefault = JvmDefaultMode.NO_COMPATIBILITY }
+}
 
 testing {
     suites {
@@ -40,7 +44,7 @@ dependencies {
     testCompileOnly(libs.kotlinx.serialization.json)
 
     intellijPlatform {
-        create(IntelliJPlatformType.IntellijIdeaCommunity, providers.gradleProperty("platformVersion")) {
+        create(IntelliJPlatformType.IntellijIdea, providers.gradleProperty("platformVersion")) {
             useInstaller = false
         }
         testFramework(TestFrameworkType.Platform)
