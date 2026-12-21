@@ -106,9 +106,14 @@ project you haven't trusted, and offers to open the file before it offers to all
 
 ### Names, never values
 
-direnv output is full of secrets, so values never reach logs, run configurations or any file under
-`.idea/`, where they would end up in git. To see what was applied, click the status bar: every
-variable by name, and whether direnv added, changed or removed it.
+direnv output is full of secrets, so this plugin never writes values to logs, run configurations or any
+file under `.idea/`, where they would end up in git. To see what was applied, click the status bar:
+every variable by name, and whether direnv added, changed or removed it.
+
+One IDE caveat: when terminal injection is on, IntelliJ's own `LocalTerminalDirectRunner` logs every
+terminal's environment diff — values included — to `idea.log` at INFO level. If your `.envrc` exports
+secrets or your shell already runs the direnv hook, turn off **Apply environment to the built-in
+terminal** under **Settings → Tools → direnv**.
 
 <br clear="all">
 <br>
@@ -292,6 +297,18 @@ by comparing modification times.
 - **Git hooks run only with *Run Git hooks* on** in the commit options. That is the IDE's setting.
 - **Indexing does not follow `PATH`.** Toolchains are offered rather than applied, as described above.
 - **Docker, SSH and remote interpreters** bypass the hook the plugin uses.
+- **PyCharm's DAP (`debugpy`) debugger backend gets no environment.** It builds the debuggee's
+  environment directly and starts both the adapter and the debuggee through the EEL API, bypassing
+  `GeneralCommandLine` and `CommandLineEnvCustomizer`, and exposes no public extension point to
+  inject variables. Switching the Python debugger backend to `pydevd` (in **Settings → Build,
+  Execution, Deployment → Python Debugger** or the Debug tool window toolbar) restores the
+  environment.
+- **The IDE logs terminal environment values to `idea.log`.** IntelliJ's `LocalTerminalDirectRunner`
+  logs the environment diff of every new terminal tab — values included — at INFO level, and offers
+  no way for plugins to suppress or redact it. If your shell already runs the direnv hook, or your
+  `.envrc` exports secrets, turn off **Apply environment to the built-in terminal** under
+  **Settings → Tools → direnv** so the shell loads `.envrc` itself without the IDE ever passing its
+  values to the terminal runner.
 - **A variable direnv unsets survives in Gradle and Maven builds.** Both take their environment through
   an API that can only add. Everywhere else, unsets are honoured.
 - **WSL is confirmed; other remote machines are untested.** SSH and container-backed projects take the

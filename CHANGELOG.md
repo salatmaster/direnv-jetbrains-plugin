@@ -6,6 +6,17 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Settings → Tools → direnv** now has an **Apply environment to the built-in terminal** option
+  (enabled by default) so terminal injection can be turned off per project ([#42]). IntelliJ's
+  `LocalTerminalDirectRunner` logs every terminal session's environment diff — values included —
+  to `idea.log` at INFO level with no way for plugins to redact it. Turning terminal injection off
+  lets shells that already run the direnv hook load `.envrc` themselves and keeps `.envrc` secrets
+  out of `idea.log`.
+
+[#42]: https://github.com/salatmaster/direnv-jetbrains-plugin/issues/42
+
 ## [0.4.1] - 2026-11-06
 
 ### Fixed

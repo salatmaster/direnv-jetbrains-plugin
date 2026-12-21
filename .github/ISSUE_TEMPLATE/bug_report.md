@@ -20,5 +20,7 @@ Please do not paste secrets; the shape of the file is what matters.
 Run configuration, terminal, build, Gradle sync, indexing, something else?
 
 **Relevant log output**
-Help → Show Log in Finder/Explorer. The plugin never logs variable values, so its entries are safe
-to share; please still check before pasting.
+Help → Show Log in Finder/Explorer. This plugin's own lines (`io.github.salatmaster.direnv`) never
+include variable values, **but IntelliJ's `LocalTerminalDirectRunner` logs terminal environment
+diffs (including values) at INFO level in `idea.log`** whenever terminal injection is enabled.
+Share only the relevant lines and check for secrets before pasting.

@@ -6,6 +6,7 @@ import com.intellij.platform.eel.provider.asNioPath
 import io.github.salatmaster.direnv.DirenvGuard
 import io.github.salatmaster.direnv.DirenvMachine
 import io.github.salatmaster.direnv.DirenvService
+import io.github.salatmaster.direnv.settings.DirenvSettings
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.plugins.terminal.session.ShellName
 import org.jetbrains.plugins.terminal.startup.MutableShellExecOptions
@@ -31,6 +32,12 @@ class DirenvShellExecOptionsCustomizer : ShellExecOptionsCustomizer {
     override fun customizeExecOptions(project: Project, shellExecOptions: MutableShellExecOptions) {
         try {
             if (!DirenvGuard.mayRun(project)) return
+            if (!DirenvSettings.getInstance(project).state.injectTerminal) {
+                if (log.isDebugEnabled) {
+                    log.debug("Not injecting into a terminal session: terminal injection is disabled in settings")
+                }
+                return
+            }
 
             val workingDir = resolveWorkingDirectory(project, shellExecOptions) ?: return
             val service = DirenvService.getInstance(project)
