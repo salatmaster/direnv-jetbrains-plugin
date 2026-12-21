@@ -31,6 +31,17 @@ class DirenvSettings : PersistentStateComponent<DirenvSettings.State> {
         @JvmField
         var watchFiles: Boolean = true
 
+        /**
+         * Whether to inject the direnv environment into the IDE's built-in terminal.
+         *
+         * Enabled by default so terminals work without installing direnv's shell hook. Turning it
+         * off lets shells with the hook load .envrc themselves and avoids IntelliJ's
+         * LocalTerminalDirectRunner logging terminal environment diffs (including values) to
+         * idea.log at INFO level (#42).
+         */
+        @JvmField
+        var injectTerminal: Boolean = true
+
         /** Generous by default: a first nix or devbox build routinely takes minutes. */
         @JvmField
         var timeoutSeconds: Int = 120

@@ -23,13 +23,23 @@ class DirenvConfigurable(private val project: Project) : BoundConfigurable("dire
      */
     override fun apply() {
         val changed = isModified()
+        val state = DirenvSettings.getInstance(project).state
+        val before = loadSettingsOf(state)
         super.apply()
-        if (!changed) return
+        if (!changed || loadSettingsOf(state) == before) return
 
         val service = DirenvService.getInstance(project)
         service.invalidate(null)
         DirenvMachine.projectDir(project)?.let { service.scheduleReload(it) }
     }
+
+    private fun loadSettingsOf(state: DirenvSettings.State) = listOf(
+        state.enabled,
+        state.executablePath,
+        state.autoLoad,
+        state.watchFiles,
+        state.timeoutSeconds,
+    )
 
     override fun createPanel(): DialogPanel {
         val state = DirenvSettings.getInstance(project).state
@@ -58,6 +68,16 @@ class DirenvConfigurable(private val project: Project) : BoundConfigurable("dire
                     .comment(
                         "Uses direnv's own watch list, so changes to flake.lock, .env or an " +
                             "external <code>direnv allow</code> are picked up too."
+                    )
+            }
+            row {
+                checkBox("Apply environment to the built-in terminal")
+                    .bindSelected(state::injectTerminal)
+                    .comment(
+                        "Turn off if your shell already loads direnv through its own hook. " +
+                            "IntelliJ's terminal runner logs terminal environment diffs (including " +
+                            "values) to idea.log at INFO level; disabling this keeps .envrc " +
+                            "secrets out of IDE logs."
                     )
             }
             row("Timeout (seconds):") {

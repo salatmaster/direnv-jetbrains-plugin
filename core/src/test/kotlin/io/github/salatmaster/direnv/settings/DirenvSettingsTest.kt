@@ -13,6 +13,7 @@ class DirenvSettingsTest : DirenvLightTestCase() {
         assertThat(state.enabled).isTrue()
         assertThat(state.autoLoad).isTrue()
         assertThat(state.watchFiles).isTrue()
+        assertThat(state.injectTerminal).isTrue()
         assertThat(state.executablePath).isEqualTo("direnv")
         // Generous on purpose: a first nix or devbox build routinely takes minutes.
         assertThat(state.timeoutSeconds).isEqualTo(120)
@@ -22,12 +23,14 @@ class DirenvSettingsTest : DirenvLightTestCase() {
         val settings = DirenvSettings.getInstance(project)
         settings.state.executablePath = "/opt/bin/direnv"
         settings.state.timeoutSeconds = 300
+        settings.state.injectTerminal = false
 
         val reloaded = DirenvSettings.State()
         XmlSerializer.deserializeInto(reloaded, XmlSerializer.serialize(settings.state))
 
         assertThat(reloaded.executablePath).isEqualTo("/opt/bin/direnv")
         assertThat(reloaded.timeoutSeconds).isEqualTo(300)
+        assertThat(reloaded.injectTerminal).isFalse()
     }
 
     fun `test serialized state has no field capable of holding direnv output`() {
