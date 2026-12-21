@@ -1,11 +1,12 @@
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
-import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 
 plugins {
     id("org.jetbrains.intellij.platform")
     alias(libs.plugins.kotlin)
+    alias(libs.plugins.detekt)
+    id("direnv.kotlin-jvm")
     alias(libs.plugins.changelog)
 }
 
@@ -17,13 +18,6 @@ val pluginVersion = providers.environmentVariable("PLUGIN_VERSION")
     .orElse(providers.gradleProperty("pluginVersion"))
 
 version = pluginVersion.get()
-
-// IDEA 2026.3 targets Java 25. NO_COMPATIBILITY avoids generating synthetic DefaultImpls bridges
-// in classes implementing platform interfaces that carry deprecated default methods.
-kotlin {
-    jvmToolchain(25)
-    compilerOptions { jvmDefault = JvmDefaultMode.NO_COMPATIBILITY }
-}
 
 listOf(configurations.runtimeClasspath, configurations.testRuntimeClasspath).forEach { cfg ->
     cfg.configure {

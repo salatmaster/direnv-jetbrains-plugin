@@ -10,7 +10,6 @@ data class DirenvDiff(
     val removed: List<String>,
 ) {
     val isEmpty: Boolean get() = added.isEmpty() && changed.isEmpty() && removed.isEmpty()
-    val total: Int get() = added.size + changed.size + removed.size
 }
 
 /**
@@ -56,7 +55,7 @@ class DirenvEnvironment(
     }
 
     override fun toString(): String =
-        "DirenvEnvironment(vars=${entries.size}, watches=${watches.size}, rc=$loadedRcPath, at=$loadedAt)"
+        "DirenvEnvironment(vars=${entries.size}, watches=${watches.size}, rc=${loadedRcPath ?: "none"}, at=$loadedAt)"
 
     companion object {
         /** direnv's own bookkeeping variables. They are applied, but never surfaced to the user. */

@@ -14,7 +14,7 @@ class DirenvWatchesCodecTest {
             DirenvWatch(Paths.get("/home/u/project/flake.lock"), 1_700_000_001L, true),
         )
 
-        val decoded = DirenvWatchesCodec.decode(DirenvWatchesCodec.encode(original))
+        val decoded = DirenvWatchesCodec.decode(DirenvWatchesEncoder.encode(original))
 
         assertThat(decoded).isEqualTo(original)
     }
@@ -22,7 +22,7 @@ class DirenvWatchesCodecTest {
     @Test
     fun `accepts capitalised Path key emitted by older direnv versions`() {
         val json = """[{"Path":"/home/u/.direnvrc","Modtime":0,"Exists":false}]"""
-        val encoded = DirenvWatchesCodec.encodeRawJson(json)
+        val encoded = DirenvWatchesEncoder.encodeRawJson(json)
 
         val decoded = DirenvWatchesCodec.decode(encoded)
 
@@ -47,7 +47,7 @@ class DirenvWatchesCodecTest {
     fun `skips entries without a usable path`() {
         val json = """[{"modtime":1,"exists":true},{"path":"/tmp/ok","modtime":2,"exists":true}]"""
 
-        val decoded = DirenvWatchesCodec.decode(DirenvWatchesCodec.encodeRawJson(json))
+        val decoded = DirenvWatchesCodec.decode(DirenvWatchesEncoder.encodeRawJson(json))
 
         assertThat(decoded).hasSize(1)
         assertThat(decoded[0].path).isEqualTo(Paths.get("/tmp/ok"))
@@ -59,7 +59,7 @@ class DirenvWatchesCodecTest {
         val json = """[{"path":"/remote/p/.envrc","modtime":5,"exists":true}]"""
 
         val decoded = DirenvWatchesCodec.decode(
-            DirenvWatchesCodec.encodeRawJson(json),
+            DirenvWatchesEncoder.encodeRawJson(json),
             FakeRemotePathMapper(here),
         )
 
@@ -73,7 +73,7 @@ class DirenvWatchesCodecTest {
         val json = """[{"path":"/elsewhere/.envrc","modtime":5,"exists":true}]"""
 
         val decoded = DirenvWatchesCodec.decode(
-            DirenvWatchesCodec.encodeRawJson(json),
+            DirenvWatchesEncoder.encodeRawJson(json),
             FakeRemotePathMapper(Files.createTempDirectory("direnv-remote-watches")),
         )
 

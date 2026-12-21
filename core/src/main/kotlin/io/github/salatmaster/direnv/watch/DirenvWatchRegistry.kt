@@ -1,6 +1,7 @@
 package io.github.salatmaster.direnv.watch
 
 import io.github.salatmaster.direnv.direnv.DirenvWatch
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
@@ -81,7 +82,7 @@ class DirenvWatchRegistry {
         } else {
             false to 0L
         }
-    } catch (e: Exception) {
+    } catch (_: IOException) {
         false to 0L
     }
 

@@ -5,7 +5,7 @@ Thanks for considering a contribution. This document assumes no prior knowledge 
 ## Building and testing
 
 ```bash
-./gradlew build          # compile and run tests
+./gradlew build          # compile, lint and run tests
 ./gradlew test           # tests only
 ./gradlew buildPlugin    # produce the plugin ZIP in build/distributions/
 ./gradlew verifyPlugin   # check compatibility with target IDEs
@@ -17,6 +17,22 @@ first build downloads the IntelliJ Platform and takes a few minutes.
 
 `direnv` does **not** need to be installed to build or test: the test suite drives a fake process
 runner. Install it if you want to exercise the plugin by hand in `runIde`.
+
+## Static analysis
+
+`./gradlew check`, and so `build`, fails on any finding from three tools:
+
+- the Kotlin compiler, with extra warnings on, unused return values reported and every warning an
+  error;
+- [detekt](https://detekt.dev) with type resolution (`detektMain`, `detektTest`), configured in
+  `config/detekt/detekt.yml`;
+- [kotachi](https://github.com/PfauLabs/kotachi) (`kotachiCheck`), which reads the whole build at
+  once and reports what the other two cannot see: dead code, blocking calls in coroutines, package
+  cycles.
+
+The compiler and detekt settings live in `build-logic/`, in the `direnv.kotlin-jvm` convention
+plugin every module applies. There is no baseline: fix a finding, or suppress it where it is with the
+reason on the line above `@Suppress("Rule")`, or as `// kotachi-ignore[rule]: reason`.
 
 ## Module layout
 

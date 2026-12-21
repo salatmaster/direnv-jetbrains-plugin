@@ -1,0 +1,131 @@
+# detekt's defaults plus the overrides below, modelled on PfauLabs/kotachi. `./gradlew check` runs it with type resolution (detektMain, detektTest) and
+# fails on any finding.
+
+comments:
+  DeprecatedBlockTag:
+    # Use Kotlin's `@Deprecated` annotation rather than a KDoc `@deprecated` tag.
+    active: true
+
+coroutines:
+  InjectDispatcher:
+    # The IDE constructs services itself, from a Project and a CoroutineScope at most, so there is
+    # no constructor to inject a dispatcher through.
+    active: false
+  # Prevent structured-concurrency and cancellation bugs if coroutines are added.
+  CoroutineLaunchedInTestWithoutRunTest:
+    active: true
+  GlobalCoroutineUsage:
+    active: true
+  SuspendFunInFinallySection:
+    active: true
+  SuspendFunSwallowedCancellation:
+    active: true
+  SuspendFunWithCoroutineScopeReceiver:
+    active: true
+
+exceptions:
+  # Catch stray TODO() stubs and unchecked throws leaking out of `main`.
+  NotImplementedDeclaration:
+    active: true
+  ThrowingExceptionInMain:
+    active: true
+
+naming:
+  NonBooleanPropertyPrefixedWithIs:
+    # A property named `is*` whose type is not Boolean is misleading.
+    active: true
+
+performance:
+  # Catch redundant array init, boolean clauses, subjectless `when`, and no-op casts.
+  UnnecessaryInitOnArray:
+    active: true
+  UnnecessaryPartOfBinaryExpression:
+    active: true
+  UnnecessarySubjectlessWhen:
+    active: true
+  UnnecessaryTypeCasting:
+    active: true
+
+potential-bugs:
+  # Strict type-resolved safety checks: nullability casts, exhaustive `when`, resource/process
+  # safety, and initialization hazards.
+  CastNullableToNonNullableType:
+    active: true
+  CastToNullableType:
+    active: true
+  Deprecation:
+    active: true
+  ElseCaseInsteadOfExhaustiveWhen:
+    active: true
+  EqualsWithHashCodeUseSameFields:
+    active: true
+  ExitOutsideMain:
+    active: true
+  IgnoredJavaDefaultMethod:
+    active: true
+  ImplicitUnitReturnType:
+    active: true
+  LateinitUsage:
+    active: true
+  MissingPackageDeclaration:
+    active: true
+  NullCheckOnMutableProperty:
+    active: true
+  NullableToStringCall:
+    active: true
+  PropertyUsedBeforeDeclaration:
+    active: true
+  UnconditionalJumpStatementInLoop:
+    active: true
+  UnnecessaryNotNullCheck:
+    active: true
+
+standard-library:
+  # Prevent collection downcast crashes, Closeable leaks, and redundant stdlib chains.
+  DontDowncastCollectionTypes:
+    active: true
+  MissingUseCall:
+    active: true
+  UnnecessaryAny:
+    active: true
+  UnnecessaryLet:
+    active: true
+  UnnecessaryReversed:
+    active: true
+  UseSumOfInsteadOfFlatMapSize:
+    active: true
+
+style:
+  # High-signal correctness/hygiene checks that do not overlap with ktlint.
+  AvoidDollarLiteralInterpolation:
+    active: true
+  CanBeNonNullable:
+    active: true
+  DataClassShouldBeImmutable:
+    active: true
+  DoubleNegativeExpression:
+    active: true
+  ForbiddenAnnotation:
+    active: true
+  RangeUntilInsteadOfRangeTo:
+    active: true
+  RedundantVisibilityModifier:
+    active: true
+  UnnecessaryBackticks:
+    active: true
+  UnnecessaryCompanionObjectAccess:
+    active: true
+  UnnecessaryInnerClass:
+    active: true
+  LoopWithTooManyJumpStatements:
+    # Same guard style as ReturnCount below, inside loops.
+    active: false
+  ReturnCount:
+    # Hooks into the IDE are a list of guards: each early `return` names one reason not to act.
+    # One exit would nest them.
+    active: false
+  ThrowsCount:
+    # A runner throws one exception per way a process can fail to start, each with its own message.
+    active: false
+  MandatoryBracesLoops:
+    active: true

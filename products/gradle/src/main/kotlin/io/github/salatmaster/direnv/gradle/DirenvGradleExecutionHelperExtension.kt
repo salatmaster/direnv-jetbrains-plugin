@@ -38,6 +38,8 @@ class DirenvGradleExecutionHelperExtension : GradleExecutionHelperExtension {
 
     private val log = Logger.getInstance(DirenvGradleExecutionHelperExtension::class.java)
 
+    // Nothing else may escape into the Gradle execution.
+    @Suppress("TooGenericExceptionCaught")
     override fun configureSettings(settings: GradleExecutionSettings, context: GradleExecutionContext) {
         try {
             val project = context.project

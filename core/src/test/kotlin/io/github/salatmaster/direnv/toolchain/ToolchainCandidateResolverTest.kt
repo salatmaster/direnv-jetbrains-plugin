@@ -1,6 +1,6 @@
 package io.github.salatmaster.direnv.toolchain
 
-import io.github.salatmaster.direnv.direnv.DirenvWatchesCodec
+import io.github.salatmaster.direnv.direnv.DirenvWatchesEncoder
 import kotlinx.serialization.json.JsonPrimitive
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -234,7 +234,7 @@ class ToolchainCandidateResolverTest {
         val diff = """{"p":{"PATH":${JsonPrimitive(previous)}},"n":{}}"""
         return mapOf(
             "PATH" to (added + before).joinToString(File.pathSeparator),
-            "DIRENV_DIFF" to DirenvWatchesCodec.encodeRawJson(diff),
+            "DIRENV_DIFF" to DirenvWatchesEncoder.encodeRawJson(diff),
         )
     }
 

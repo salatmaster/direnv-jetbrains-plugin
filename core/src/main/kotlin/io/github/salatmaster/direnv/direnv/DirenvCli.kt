@@ -2,7 +2,6 @@ package io.github.salatmaster.direnv.direnv
 
 import com.intellij.openapi.diagnostic.Logger
 import java.nio.file.Path
-import java.nio.file.Paths
 import java.time.Instant
 
 /**
@@ -11,6 +10,7 @@ import java.time.Instant
  * Configuration is supplied as lambdas rather than values so that changing settings takes effect
  * without rebuilding the CLI.
  */
+// kotachi-ignore[injected-methods]: read on every call, and tests supply them without a settings service
 class DirenvCli(
     private val runner: DirenvProcessRunner,
     private val executableProvider: () -> String,
@@ -99,16 +99,6 @@ class DirenvCli(
 
     /** Revokes approval of an .envrc. */
     fun deny(envrcPath: Path): DirenvOutcome = mutateApproval("deny", envrcPath)
-
-    /** Returns the direnv version, or null if direnv cannot be started. */
-    fun version(): String? = try {
-        execute(listOf("version"), Paths.get(System.getProperty("user.home")))
-            .stdout.trim().ifEmpty { null }
-    } catch (e: DirenvExecutableNotFoundException) {
-        null
-    } catch (e: DirenvProcessFailedException) {
-        null
-    }
 
     private fun mutateApproval(command: String, envrcPath: Path): DirenvOutcome = try {
         val workingDir = envrcPath.parent ?: envrcPath

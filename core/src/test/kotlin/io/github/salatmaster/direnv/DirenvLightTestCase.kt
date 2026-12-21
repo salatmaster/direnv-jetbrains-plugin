@@ -28,8 +28,10 @@ import java.nio.file.Paths
  * only if the method returns void, and an expression-bodied test ends in the type of its last
  * statement — which for an AssertJ assertion is the assertion object, not Unit. Such a method is
  * not a test at all, and the class reports "No tests found" instead of failing anything, so the
- * subclasses write `= runBlocking<Unit> { ... }` rather than `= runBlocking { ... }`.
+ * subclasses write `(): Unit = runBlocking { ... }` rather than `() = runBlocking { ... }`.
  */
+// Were it concrete, JUnit would run it as a test class of its own.
+@Suppress("AbstractClassCanBeConcreteClass")
 abstract class DirenvLightTestCase : BasePlatformTestCase() {
 
     protected val workDir: Path get() = Paths.get(project.basePath!!)

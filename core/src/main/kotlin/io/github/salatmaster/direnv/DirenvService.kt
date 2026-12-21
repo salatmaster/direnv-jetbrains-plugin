@@ -65,7 +65,7 @@ class DirenvService(private val project: Project, private val scope: CoroutineSc
         )
     }
 
-    private fun cli(): DirenvCli = cliOverride ?: defaultCli
+    private val cli: DirenvCli get() = cliOverride ?: defaultCli
 
     fun state(): DirenvState = currentState.get()
 
@@ -99,7 +99,10 @@ class DirenvService(private val project: Project, private val scope: CoroutineSc
      *
      * Serialised through a mutex so that concurrent triggers — startup activity, a watched file
      * changing, an explicit reload — collapse into one direnv invocation instead of competing.
+     *
+     * The state returned is also published to [DirenvStateListener], so callers may ignore it.
      */
+    @IgnorableReturnValue
     suspend fun load(workingDir: Path, force: Boolean = false): DirenvState {
         if (!DirenvGuard.mayRun(project)) return currentState.get()
 
@@ -110,7 +113,7 @@ class DirenvService(private val project: Project, private val scope: CoroutineSc
             if (!force && cachedFor(normalised) != null) return@withLock currentState.get()
 
             publish(DirenvState.Loading)
-            val outcome = withContext(Dispatchers.IO) { cli().export(normalised) }
+            val outcome = withContext(Dispatchers.IO) { cli.export(normalised) }
             val newState = applyOutcome(normalised, outcome)
             publish(newState)
             newState
@@ -125,6 +128,7 @@ class DirenvService(private val project: Project, private val scope: CoroutineSc
             keyByQueriedDir[workingDir] = key
             // Register the files this environment depends on, so a change to flake.lock or an
             // external `direnv allow` triggers a reload.
+            // kotachi-ignore[package-cycle]: one component — a load registers files, a change to them loads again
             DirenvWatchService.getInstance(project).updateWatches(key, environment.watches)
             val diff = environment.diffAgainst(System.getenv())
             log.info(
@@ -175,7 +179,7 @@ class DirenvService(private val project: Project, private val scope: CoroutineSc
      */
     fun scheduleAllow(envrcPath: Path, workingDir: Path) {
         scope.launch {
-            withContext(Dispatchers.IO) { cli().allow(envrcPath) }
+            withContext(Dispatchers.IO) { cli.allow(envrcPath) }
             load(workingDir, force = true)
         }
     }
@@ -183,7 +187,7 @@ class DirenvService(private val project: Project, private val scope: CoroutineSc
     /** Revokes approval of an .envrc and drops the environment it produced. */
     fun scheduleBlock(envrcPath: Path, workingDir: Path) {
         scope.launch {
-            withContext(Dispatchers.IO) { cli().deny(envrcPath) }
+            withContext(Dispatchers.IO) { cli.deny(envrcPath) }
             invalidate(workingDir)
             load(workingDir, force = true)
         }

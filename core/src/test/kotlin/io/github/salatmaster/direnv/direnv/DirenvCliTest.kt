@@ -29,7 +29,7 @@ class DirenvCliTest {
     @Test
     fun `export returns a loaded environment with decoded watches`() {
         val watches = listOf(DirenvWatch(Paths.get("/p/.envrc"), 42L, true))
-        val encoded = DirenvWatchesCodec.encode(watches)
+        val encoded = DirenvWatchesEncoder.encode(watches)
         runner.respondTo(
             "export",
             DirenvProcessResult(0, """{"FOO":"bar","DIRENV_WATCHES":"$encoded"}""", ""),
@@ -46,7 +46,7 @@ class DirenvCliTest {
     fun `export passes TERM=dumb so direnv does not colourise output`() {
         runner.respondTo("export", DirenvProcessResult(0, "{}", ""))
 
-        cli.export(workDir)
+        val _ = cli.export(workDir)
 
         assertThat(runner.invocations.single().extraEnv["TERM"]).isEqualTo("dumb")
     }
@@ -55,7 +55,7 @@ class DirenvCliTest {
     fun `export requests json format from the working directory`() {
         runner.respondTo("export", DirenvProcessResult(0, "{}", ""))
 
-        cli.export(workDir)
+        val _ = cli.export(workDir)
 
         val invocation = runner.invocations.single()
         assertThat(invocation.args).isEqualTo(listOf("export", "json"))
@@ -107,7 +107,7 @@ class DirenvCliTest {
         // the allow stamp. Without them an external `direnv allow` would go unnoticed — exactly
         // the case where noticing matters most.
         val stamp = Paths.get("/home/u/.local/share/direnv/allow/abc")
-        val encoded = DirenvWatchesCodec.encode(listOf(DirenvWatch(stamp, 0L, true)))
+        val encoded = DirenvWatchesEncoder.encode(listOf(DirenvWatch(stamp, 0L, true)))
         runner.respondTo(
             "export",
             DirenvProcessResult(1, """{"DIRENV_WATCHES":"$encoded"}""", "direnv: error /p/.envrc is blocked."),
@@ -130,7 +130,7 @@ class DirenvCliTest {
         // `direnv deny` exits 0 and exports nothing, so the exit code says the same thing here as
         // it does for an .envrc that sets no variables. Only the deny stamp tells them apart.
         val stamp = Paths.get("/home/u/.local/share/direnv/deny/abc")
-        val encoded = DirenvWatchesCodec.encode(listOf(DirenvWatch(stamp, 0L, true)))
+        val encoded = DirenvWatchesEncoder.encode(listOf(DirenvWatch(stamp, 0L, true)))
         runner.respondTo(
             "export",
             DirenvProcessResult(0, """{"DIRENV_FILE":"/p/.envrc","DIRENV_WATCHES":"$encoded"}""", ""),
@@ -147,7 +147,7 @@ class DirenvCliTest {
     @Test
     fun `a deny stamp that no longer exists leaves the environment loaded`() {
         val stamp = Paths.get("/home/u/.local/share/direnv/deny/abc")
-        val encoded = DirenvWatchesCodec.encode(listOf(DirenvWatch(stamp, 0L, false)))
+        val encoded = DirenvWatchesEncoder.encode(listOf(DirenvWatch(stamp, 0L, false)))
         runner.respondTo(
             "export",
             DirenvProcessResult(0, """{"DIRENV_FILE":"/p/.envrc","DIRENV_WATCHES":"$encoded"}""", ""),
@@ -161,7 +161,7 @@ class DirenvCliTest {
         // A project may watch a file under some unrelated deny/ directory. Reading that as a
         // revoked approval would hide a perfectly good environment.
         val unrelated = Paths.get("/p/config/deny/rules")
-        val encoded = DirenvWatchesCodec.encode(listOf(DirenvWatch(unrelated, 0L, true)))
+        val encoded = DirenvWatchesEncoder.encode(listOf(DirenvWatch(unrelated, 0L, true)))
         runner.respondTo(
             "export",
             DirenvProcessResult(
@@ -180,7 +180,7 @@ class DirenvCliTest {
     fun `a deny stamp with no named rc file stays loaded`() {
         // Denied would name no file to allow, leaving the user a state they cannot act on.
         val stamp = Paths.get("/home/u/.local/share/direnv/deny/abc")
-        val encoded = DirenvWatchesCodec.encode(listOf(DirenvWatch(stamp, 0L, true)))
+        val encoded = DirenvWatchesEncoder.encode(listOf(DirenvWatch(stamp, 0L, true)))
         runner.respondTo("export", DirenvProcessResult(0, """{"DIRENV_WATCHES":"$encoded"}""", ""))
 
         assertThat(cli.export(workDir)).isInstanceOf(DirenvOutcome.Loaded::class.java)
@@ -228,31 +228,19 @@ class DirenvCliTest {
     @Test
     fun `allow invokes direnv allow with the envrc path`() {
         val envrc = Paths.get("/p/.envrc")
-        cli.allow(envrc)
+        val outcome = cli.allow(envrc)
 
+        assertThat(outcome).isInstanceOf(DirenvOutcome.Loaded::class.java)
         assertThat(runner.invocations.single().args).isEqualTo(listOf("allow", envrc.toString()))
     }
 
     @Test
     fun `deny invokes direnv deny with the envrc path`() {
         val envrc = Paths.get("/p/.envrc")
-        cli.deny(envrc)
+        val outcome = cli.deny(envrc)
 
+        assertThat(outcome).isInstanceOf(DirenvOutcome.Loaded::class.java)
         assertThat(runner.invocations.single().args).isEqualTo(listOf("deny", envrc.toString()))
-    }
-
-    @Test
-    fun `version returns the reported version string`() {
-        runner.respondTo("version", DirenvProcessResult(0, "2.37.1\n", ""))
-
-        assertThat(cli.version()).isEqualTo("2.37.1")
-    }
-
-    @Test
-    fun `version returns null when direnv is absent`() {
-        runner.executableMissing = true
-
-        assertThat(cli.version()).isNull()
     }
 
     @Test
@@ -274,7 +262,7 @@ class DirenvCliTest {
         // environment reloads on every tick for as long as the project stays open.
         // Written out as direnv writes it rather than through encode(), which would render the path
         // with this machine's separators and stop being the other machine's spelling on Windows.
-        val encoded = DirenvWatchesCodec.encodeRawJson(
+        val encoded = DirenvWatchesEncoder.encodeRawJson(
             """[{"path":"/remote/p/flake.lock","modtime":7,"exists":true}]""",
         )
         runner.respondTo("export", DirenvProcessResult(0, """{"DIRENV_WATCHES":"$encoded"}""", ""))
@@ -301,8 +289,9 @@ class DirenvCliTest {
     fun `allow names the file the way direnv writes paths`() {
         // The argument is read by direnv, on its machine. Handing over the spelling used here would
         // name nothing there, and direnv would refuse a file the user is looking at.
-        remoteCli.allow(here.resolve("p").resolve(".envrc"))
+        val outcome = remoteCli.allow(here.resolve("p").resolve(".envrc"))
 
+        assertThat(outcome).isInstanceOf(DirenvOutcome.Loaded::class.java)
         assertThat(runner.invocations.single().args).isEqualTo(listOf("allow", "/remote/p/.envrc"))
     }
 

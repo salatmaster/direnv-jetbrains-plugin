@@ -1,7 +1,9 @@
 package io.github.salatmaster.direnv.direnv
 
 import com.intellij.openapi.diagnostic.Logger
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -37,7 +39,7 @@ object DirenvExportParser {
 
         val obj = try {
             json.parseToJsonElement(trimmed) as? JsonObject ?: return emptyMap()
-        } catch (e: Exception) {
+        } catch (e: SerializationException) {
             LOG.debug("Failed to parse direnv export output", e)
             return emptyMap()
         }
@@ -47,7 +49,7 @@ object DirenvExportParser {
                 when (element) {
                     is JsonNull -> put(key, null)
                     is JsonPrimitive -> put(key, element.content)
-                    else -> LOG.debug("Ignoring non-scalar direnv entry for key $key")
+                    is JsonObject, is JsonArray -> LOG.debug("Ignoring non-scalar direnv entry for key $key")
                 }
             }
         }

@@ -22,14 +22,22 @@ class DirenvGoRootAcceptanceTest : BasePlatformTestCase() {
         // The files GoLand reads a GOROOT's version from, as `go tool dist` writes them.
         val root = out.resolve("share/go")
         write(root.resolve("VERSION"), "go1.27.0\ntime 2026-08-12T00:00:00Z\n")
-        write(root.resolve("src/internal/buildcfg/zbootstrap.go"), "package buildcfg\n\nconst version = `go1.27.0`\n")
+        write(
+            root.resolve("src/internal/buildcfg/zbootstrap.go"),
+            """
+            package buildcfg
+
+            const version = `go1.27.0`
+
+            """.trimIndent(),
+        )
         write(root.resolve("bin").resolve(go), "")
         val bin = Files.createDirectories(out.resolve("bin"))
         Files.createSymbolicLink(bin.resolve(go), root.resolve("bin").resolve(go))
 
         val found = DirenvGoRoots.locate(mapOf("PATH" to bin.toString()), ToolchainMachine.Local)
 
-        val sdk = GoSdk.fromHomePath(found.toString())
+        val sdk = GoSdk.fromHomePath(checkNotNull(found).toString())
         assertTrue(sdk.isValid)
         assertEquals("1.27.0", sdk.version)
         assertFalse(GoSdk.fromHomePath(out.toString()).isValid)

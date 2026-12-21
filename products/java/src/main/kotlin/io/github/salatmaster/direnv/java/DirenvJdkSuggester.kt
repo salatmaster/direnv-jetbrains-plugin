@@ -81,6 +81,8 @@ private class ApplyJdkAction(private val project: Project, private val home: Pat
 
     private val log = Logger.getInstance(ApplyJdkAction::class.java)
 
+    // The JDK table does not document what it throws.
+    @Suppress("TooGenericExceptionCaught")
     override fun actionPerformed(e: AnActionEvent) {
         try {
             WriteAction.runAndWait<Throwable> {
@@ -94,7 +96,7 @@ private class ApplyJdkAction(private val project: Project, private val home: Pat
 
                 ProjectRootManager.getInstance(project).projectSdk = sdk
             }
-        } catch (e: Throwable) {
+        } catch (e: Exception) {
             log.warn("Failed to apply the JDK provided by direnv", e)
         }
     }

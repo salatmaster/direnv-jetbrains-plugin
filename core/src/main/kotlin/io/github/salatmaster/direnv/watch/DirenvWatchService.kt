@@ -15,6 +15,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.annotations.VisibleForTesting
 import java.nio.file.Path
 
 /**
@@ -94,8 +95,8 @@ class DirenvWatchService(
         if (targets.isEmpty()) {
             if (log.isDebugEnabled) {
                 log.debug(
-                    "No watched path among ${changed.size} changed: ${changed.take(4)} " +
-                        "| watching: ${registry.allWatchedPaths().take(4)}"
+                    "No watched path among ${changed.size} changed: ${changed.take(MAX_LOGGED_PATHS)} " +
+                        "| watching: ${registry.allWatchedPaths().take(MAX_LOGGED_PATHS)}"
                 )
             }
             return
@@ -104,7 +105,7 @@ class DirenvWatchService(
         scheduleReload(targets)
     }
 
-    /** Exposed for tests and for the reload action. */
+    @VisibleForTesting
     fun watchedPaths(): Set<Path> = registry.allWatchedPaths()
 
     private fun scheduleReload(targets: Set<Path>) {
@@ -160,6 +161,7 @@ class DirenvWatchService(
 
     companion object {
         private const val DEBOUNCE_MS = 500L
+        private const val MAX_LOGGED_PATHS = 4
 
         /** Cheap: a handful of stat calls. Fast enough that a terminal `direnv allow` feels live. */
         private const val POLL_INTERVAL_MS = 2_000L

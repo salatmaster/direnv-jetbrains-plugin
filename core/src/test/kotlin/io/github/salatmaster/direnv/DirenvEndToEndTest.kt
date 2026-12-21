@@ -26,15 +26,17 @@ class DirenvEndToEndTest : DirenvLightTestCase() {
 
     private fun writeFakeDirenv(exportJson: String): Path {
         val script = Files.createTempFile("fake-direnv", ".sh")
-        // \$1 is escaped so Kotlin emits a literal shell positional parameter, not a template.
+        // $$ templates, so that $1 stays a shell positional parameter.
         Files.writeString(
             script,
-            "#!/bin/sh\n" +
-                "case \"\$1\" in\n" +
-                "  export) printf '%s' '$exportJson' ;;\n" +
-                "  version) echo 2.37.1 ;;\n" +
-                "  *) exit 0 ;;\n" +
-                "esac\n",
+            $$"""
+            #!/bin/sh
+            case "$1" in
+              export) printf '%s' '$$exportJson' ;;
+              *) exit 0 ;;
+            esac
+
+            """.trimIndent(),
         )
         script.toFile().setExecutable(true)
         return script

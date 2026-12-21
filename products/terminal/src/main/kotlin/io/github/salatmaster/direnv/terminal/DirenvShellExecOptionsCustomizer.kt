@@ -29,6 +29,8 @@ class DirenvShellExecOptionsCustomizer : ShellExecOptionsCustomizer {
 
     private val log = Logger.getInstance(DirenvShellExecOptionsCustomizer::class.java)
 
+    // Nothing may keep the terminal from opening.
+    @Suppress("TooGenericExceptionCaught")
     override fun customizeExecOptions(project: Project, shellExecOptions: MutableShellExecOptions) {
         try {
             if (!DirenvGuard.mayRun(project)) return

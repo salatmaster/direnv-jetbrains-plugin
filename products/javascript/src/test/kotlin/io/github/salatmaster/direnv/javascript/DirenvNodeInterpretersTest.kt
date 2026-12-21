@@ -26,7 +26,7 @@ class DirenvNodeInterpretersTest {
         // to a local interpreter would have the IDE start an ELF binary as a Windows process.
         val interpreter = DirenvNodeInterpreters.interpreterFor(local = false, path = unc, wsl = inWsl)
 
-        val wslInterpreter = interpreter as WslNodeInterpreter
+        val wslInterpreter = checkNotNull(interpreter) as WslNodeInterpreter
         assertThat(wslInterpreter.wslDistributionId).isEqualTo("NixOS")
         assertThat(wslInterpreter.wslInterpreterPath).isEqualTo("/nix/store/abc/bin/node")
     }

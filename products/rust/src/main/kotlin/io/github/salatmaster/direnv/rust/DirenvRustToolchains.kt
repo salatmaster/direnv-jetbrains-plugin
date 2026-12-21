@@ -27,6 +27,9 @@ object DirenvRustToolchains {
     /** Found in the toolchain directory when present; formatting and Clippy need them there. */
     private val OPTIONAL = listOf("rustfmt", "cargo-clippy")
 
+    /** Enough of the digest to tell toolchains apart in a directory name. */
+    private const val DIGEST_PREFIX_LENGTH = 16
+
     /**
      * The tools [entries] provides, each where a shell would find it first among the `PATH` entries
      * the `.envrc` added, or null without both cargo and rustc.
@@ -55,7 +58,7 @@ object DirenvRustToolchains {
     fun linkedDirectory(root: Path, tools: List<Path>): Path {
         val digest = MessageDigest.getInstance("SHA-256")
             .digest(tools.map { it.toString() }.sorted().joinToString("\n").toByteArray())
-        return root.resolve(HexFormat.of().formatHex(digest).take(16))
+        return root.resolve(HexFormat.of().formatHex(digest).take(DIGEST_PREFIX_LENGTH))
     }
 
     /** Links into [directory] each of [tools] that is not already in it. */

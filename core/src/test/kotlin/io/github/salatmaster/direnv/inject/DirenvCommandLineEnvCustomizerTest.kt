@@ -33,7 +33,7 @@ class DirenvCommandLineEnvCustomizerTest : DirenvLightTestCase() {
     private fun commandLineInProject(): GeneralCommandLine =
         GeneralCommandLine("echo").withWorkingDirectory(Paths.get(project.basePath!!))
 
-    private fun loadEnvironment(json: String) = runBlocking {
+    private fun loadEnvironment(json: String): Unit = runBlocking {
         runner.respondTo("export", DirenvProcessResult(0, json, ""))
         service.load(Paths.get(project.basePath!!), force = true)
     }

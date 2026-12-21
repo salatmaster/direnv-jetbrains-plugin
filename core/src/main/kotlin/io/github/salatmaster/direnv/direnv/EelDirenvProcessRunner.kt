@@ -20,7 +20,10 @@ import com.intellij.platform.eel.provider.utils.stdoutString
 import com.intellij.platform.eel.spawnProcess
 import com.intellij.platform.eel.where
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -41,6 +44,8 @@ class EelDirenvProcessRunner(private val project: Project) : DirenvProcessRunner
 
     private val log = Logger.getInstance(EelDirenvProcessRunner::class.java)
 
+    // The Eel API does not document what reaching the machine or converting a path can throw.
+    @Suppress("TooGenericExceptionCaught")
     override fun run(
         executable: String,
         args: List<String>,
@@ -50,6 +55,8 @@ class EelDirenvProcessRunner(private val project: Project) : DirenvProcessRunner
     ): DirenvProcessResult {
         val eel = try {
             project.getEelDescriptor().toEelApiBlocking()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             throw DirenvProcessFailedException("Cannot reach the machine this project lives on", e)
         }
@@ -111,9 +118,7 @@ class EelDirenvProcessRunner(private val project: Project) : DirenvProcessRunner
     private suspend fun shellEnvironment(eel: EelApi, machine: String): Map<String, String> {
         val variables = try {
             eel.exec.environmentVariables().eelIt().await()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
+        } catch (e: IOException) {
             log.warn("Could not read the shell environment of $machine; direnv keeps the inherited one", e)
             return emptyMap()
         }
@@ -153,14 +158,12 @@ class EelDirenvProcessRunner(private val project: Project) : DirenvProcessRunner
         // non-login environment has no reason to contain.
         val found = try {
             eel.exec.where(executable)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
+        } catch (e: IOException) {
             log.debug("Could not search PATH on $machine for $executable", e)
             null
         }
 
-        (found ?: findOnShellPath(descriptor, executable, shellEnv))?.let {
+        (found ?: withContext(Dispatchers.IO) { findOnShellPath(descriptor, executable, shellEnv) })?.let {
             log.info("Resolved $executable to $it on $machine")
             return it
         }
