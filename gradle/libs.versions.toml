@@ -1,6 +1,7 @@
 [versions]
 assertj = "3.27.6"
 changelog = "2.5.0"
+detekt = "2.0.0-alpha.8"
 junit = "4.13.2"
 junitJupiter = "5.13.4"
 kotlin = "2.4.21"
@@ -11,9 +12,13 @@ assertj = { group = "org.assertj", name = "assertj-core", version.ref = "assertj
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 junit-vintage-engine = { group = "org.junit.vintage", name = "junit-vintage-engine", version.ref = "junitJupiter" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+# Gradle plugins the build-logic conventions compile against; the root build loads them.
+detekt-gradle-plugin = { group = "dev.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
+kotlin-gradle-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
 
 [plugins]
 # Applied only to render a changelog section into <change-notes>; the file itself is cut by
 # .github/scripts/cut-changelog.sh, not by this plugin's patchChangelog task.
 changelog = { id = "org.jetbrains.changelog", version.ref = "changelog" }
+detekt = { id = "dev.detekt", version.ref = "detekt" }
 kotlin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

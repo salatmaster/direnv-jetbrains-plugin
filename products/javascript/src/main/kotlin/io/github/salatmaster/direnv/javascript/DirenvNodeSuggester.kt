@@ -122,13 +122,15 @@ private class ApplyNodeInterpreterAction(
 
     private val log = Logger.getInstance(ApplyNodeInterpreterAction::class.java)
 
+    // The JavaScript plugin does not document what it throws.
+    @Suppress("TooGenericExceptionCaught")
     override fun actionPerformed(e: AnActionEvent) {
         try {
             // Nothing has to be registered anywhere first: a reference resolves by name, and the
             // WSL interpreter manager builds the interpreter back out of it on demand.
             NodeJsInterpreterManager.getInstance(project)
                 .setInterpreterRef(NodeJsInterpreterRef.create(interpreter))
-        } catch (e: Throwable) {
+        } catch (e: Exception) {
             log.warn("Failed to apply the Node interpreter provided by direnv", e)
         }
     }

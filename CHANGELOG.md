@@ -20,6 +20,13 @@ All notable changes to this plugin are documented here. The format follows
 - Minimum supported IDE version raised to 2026.3 (`sinceBuild = 263`), matching the 2026.3.2
   platform target and Java 25 runtime.
 
+### Fixed
+
+- Stopping a Gradle sync while direnv is still loading the environment now stops the sync. The plugin
+  took the cancellation for a failure of its own, and Gradle carried on without the environment.
+- Watched files are checked for changes on an I/O thread. In a WSL or remote project every check is a
+  round trip to that machine, and a slow one held up a thread the IDE needs for other work.
+
 [#42]: https://github.com/salatmaster/direnv-jetbrains-plugin/issues/42
 
 ## [0.4.1] - 2026-11-06

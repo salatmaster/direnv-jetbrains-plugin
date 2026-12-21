@@ -7,6 +7,7 @@ import com.intellij.openapi.components.Storage
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.util.xmlb.XmlSerializerUtil
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Per-project plugin settings.
@@ -50,6 +51,8 @@ class DirenvSettings : PersistentStateComponent<DirenvSettings.State> {
          * Extra variables passed to direnv itself, e.g. NIX_PATH.
          * User-authored configuration, not direnv output, so persisting it is safe.
          */
+        // XmlSerializer fills the map in place, copyBean replaces it.
+        @Suppress("DoubleMutabilityForCollection")
         @JvmField
         var extraEnv: MutableMap<String, String> = linkedMapOf()
     }
@@ -62,7 +65,7 @@ class DirenvSettings : PersistentStateComponent<DirenvSettings.State> {
         XmlSerializerUtil.copyBean(state, internalState)
     }
 
-    fun timeoutMs(): Int = internalState.timeoutSeconds * 1_000
+    fun timeoutMs(): Int = internalState.timeoutSeconds.seconds.inWholeMilliseconds.toInt()
 
     companion object {
         fun getInstance(project: Project): DirenvSettings = project.service()

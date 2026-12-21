@@ -37,7 +37,12 @@ class DirenvEditorBanner : EditorNotificationProvider {
                 state.envrcPath to
                     "Approval for this .envrc was revoked. direnv will not run it until you allow it again."
 
-            else -> return null
+            DirenvState.NotLoaded,
+            DirenvState.Loading,
+            is DirenvState.Loaded,
+            is DirenvState.Failed,
+            is DirenvState.ExecutableMissing,
+            -> return null
         }
 
         // Only warn about the file the user is actually looking at.

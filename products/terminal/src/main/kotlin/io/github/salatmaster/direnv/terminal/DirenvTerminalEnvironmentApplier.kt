@@ -45,7 +45,8 @@ object DirenvTerminalEnvironmentApplier {
     ) {
         for ((key, value) in environment.entries) {
             setVariable(key, value)
-            if (fish && value != null && key in FISH_INTEGRATION_VARIABLES && FORCE_SET + key in envs) {
+            val overwrittenByFish = fish && key in FISH_INTEGRATION_VARIABLES
+            if (overwrittenByFish && value != null && FORCE_SET + key in envs) {
                 setVariable(key, null)
                 setVariable(FORCE_SET + key, value)
             }

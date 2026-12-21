@@ -41,6 +41,8 @@ class DirenvCommandLineEnvCustomizer : CommandLineEnvCustomizer {
 
     private val log = Logger.getInstance(DirenvCommandLineEnvCustomizer::class.java)
 
+    // Nothing may escape into the process launch.
+    @Suppress("TooGenericExceptionCaught")
     override fun customizeEnv(commandLine: GeneralCommandLine, environment: MutableMap<String, String>) {
         try {
             // Must be first: this is what stops us recursing into our own direnv invocation.
@@ -117,11 +119,9 @@ class DirenvCommandLineEnvCustomizer : CommandLineEnvCustomizer {
         // by a POSIX string that means nothing here.
         DirenvMachine.projectDir(project)?.let { roots.add(it) }
 
-        runCatching {
-            ProjectRootManager.getInstance(project).contentRoots.forEach { root ->
-                runCatching { Paths.get(root.path) }.getOrNull()?.let { roots.add(it) }
-            }
-        }
+        val contentRoots = runCatching { ProjectRootManager.getInstance(project).contentRoots }
+            .getOrDefault(emptyArray())
+        contentRoots.mapNotNullTo(roots) { root -> runCatching { Paths.get(root.path) }.getOrNull() }
         return roots.distinct()
     }
 }

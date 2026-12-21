@@ -7,8 +7,11 @@ import org.junit.jupiter.api.Test
 
 class DirenvStatusPresentationTest {
 
-    private fun diff(added: List<String> = emptyList(), changed: List<String> = emptyList(), removed: List<String> = emptyList()) =
-        DirenvDiff(added, changed, removed)
+    private fun diff(
+        added: List<String> = emptyList(),
+        changed: List<String> = emptyList(),
+        removed: List<String> = emptyList(),
+    ) = DirenvDiff(added, changed, removed)
 
     @Test
     fun `loaded state shows the change counts`() {

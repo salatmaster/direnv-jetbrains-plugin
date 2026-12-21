@@ -48,7 +48,11 @@ class DirenvNotifier : ProjectActivity {
                             InstallDirenvAction(),
                         )
 
-                        else -> Unit
+                        DirenvState.NotLoaded,
+                        DirenvState.Loading,
+                        is DirenvState.Loaded,
+                        is DirenvState.Denied,
+                        -> Unit
                     }
                 }
             },

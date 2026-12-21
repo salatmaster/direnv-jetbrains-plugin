@@ -1,20 +1,20 @@
 package io.github.salatmaster.direnv.direnv
 
 import com.intellij.openapi.diagnostic.Logger
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.longOrNull
-import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.nio.file.Path
 import java.util.Base64
-import java.util.zip.DeflaterOutputStream
 import java.util.zip.InflaterInputStream
 
 /**
- * Codec for direnv's "gzenv" format: base64url(zlib(JSON)).
+ * Decoder for direnv's "gzenv" format: base64url(zlib(JSON)).
  *
  * Despite the upstream package being named gzenv, the compression is zlib, not gzip.
  * See direnv/gzenv/gzenv.go.
@@ -43,7 +43,7 @@ object DirenvWatchesCodec {
 
         val array = try {
             json.parseToJsonElement(text) as? JsonArray ?: return emptyList()
-        } catch (e: Exception) {
+        } catch (e: SerializationException) {
             LOG.debug("Failed to parse DIRENV_WATCHES payload", e)
             return emptyList()
         }
@@ -76,28 +76,14 @@ object DirenvWatchesCodec {
         return try {
             val compressed = Base64.getUrlDecoder().decode(trimmed)
             InflaterInputStream(compressed.inputStream()).use { it.readBytes() }.toString(Charsets.UTF_8)
-        } catch (e: Exception) {
-            LOG.debug("Failed to decode a gzenv value", e)
+        } catch (e: IllegalArgumentException) {
+            LOG.debug("A gzenv value is not base64url", e)
+            null
+        } catch (e: IOException) {
+            LOG.debug("A gzenv value does not inflate", e)
             null
         }
     }
-
-    /** Encodes watches back into the gzenv format. Used by tests and fixtures. */
-    fun encode(watches: List<DirenvWatch>): String {
-        val body = watches.joinToString(",") { watch ->
-            """{"path":${quote(watch.path.toString())},"modtime":${watch.modtime},"exists":${watch.exists}}"""
-        }
-        return encodeRawJson("[$body]")
-    }
-
-    /** Encodes an arbitrary JSON string into the gzenv format. Used to build fixtures. */
-    fun encodeRawJson(rawJson: String): String {
-        val buffer = ByteArrayOutputStream()
-        DeflaterOutputStream(buffer).use { it.write(rawJson.toByteArray(Charsets.UTF_8)) }
-        return Base64.getUrlEncoder().encodeToString(buffer.toByteArray())
-    }
-
-    private fun quote(value: String): String = JsonPrimitive(value).toString()
 
     private fun JsonObject.stringOf(key: String): String? =
         (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content

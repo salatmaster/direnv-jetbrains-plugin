@@ -37,6 +37,8 @@ class DirenvMavenExecutionConfigurator : MavenExecutionConfiguratorProvider {
             inject(myConfiguration, env)
     }
 
+    // Nothing may escape into the Maven run.
+    @Suppress("TooGenericExceptionCaught")
     private fun inject(configuration: MavenRunConfiguration, env: MutableMap<String, String>) {
         try {
             val project = configuration.project

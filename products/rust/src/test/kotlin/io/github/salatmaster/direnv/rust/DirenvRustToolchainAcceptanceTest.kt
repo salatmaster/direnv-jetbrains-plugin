@@ -15,6 +15,7 @@ import java.nio.file.Path
  */
 class DirenvRustToolchainAcceptanceTest : BasePlatformTestCase() {
 
+    @IgnorableReturnValue
     private fun tool(dir: Path, name: String): Path {
         val file = Files.createDirectories(dir).resolve(ToolchainMachine.Local.executable(name))
         Files.createFile(file).toFile().setExecutable(true)
@@ -59,7 +60,7 @@ class DirenvRustToolchainAcceptanceTest : BasePlatformTestCase() {
         val checkout = temp.resolve("rust")
         for (dir in listOf(library, checkout.resolve("library"))) {
             for (crate in listOf("core", "alloc", "std")) {
-                Files.createDirectories(dir.resolve(crate).resolve("src")).resolve("lib.rs").let(Files::createFile)
+                Files.createFile(Files.createDirectories(dir.resolve(crate).resolve("src")).resolve("lib.rs"))
             }
             Files.createFile(dir.resolve("Cargo.toml"))
         }

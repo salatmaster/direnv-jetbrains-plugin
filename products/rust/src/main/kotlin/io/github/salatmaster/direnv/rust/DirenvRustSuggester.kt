@@ -18,6 +18,7 @@ import org.rust.cargo.project.settings.RustProjectSettingsService
 import org.rust.cargo.toolchain.RsToolchainProvider
 import org.rust.cargo.toolchain.tools.rustup
 import java.nio.file.Files
+import java.io.IOException
 import java.nio.file.Path
 
 /**
@@ -143,7 +144,7 @@ private class ApplyRustToolchainAction(
             val toolchain = RsToolchainProvider.getToolchain(directory) ?: return
             // A new toolchain makes the Rust plugin reload the Cargo projects by itself.
             project.service<RustProjectSettingsService>().modify { it.toolchain = toolchain }
-        } catch (e: Throwable) {
+        } catch (e: IOException) {
             log.warn("Failed to apply the Rust toolchain provided by direnv", e)
         }
     }

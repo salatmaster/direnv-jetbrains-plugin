@@ -56,10 +56,11 @@ class DirenvGoSuggester : ProjectActivity {
                     if (lastSuggested == sdk.homeUrl) return
                     lastSuggested = sdk.homeUrl
 
+                    val release = listOfNotNull("Go", sdk.version).joinToString(" ")
                     NotificationGroupManager.getInstance()
                         .getNotificationGroup("direnv")
                         .createNotification(
-                            "direnv provides Go ${sdk.version} at ${VfsUtilCore.urlToPath(sdk.homeUrl)}, which " +
+                            "direnv provides $release at ${VfsUtilCore.urlToPath(sdk.homeUrl)}, which " +
                                 "differs from this project's GOROOT.",
                             NotificationType.INFORMATION,
                         )

@@ -50,7 +50,9 @@ object DirenvInternalMarker {
 
     val KEY: Key<Boolean> = Key.create("direnv.internal.command")
 
-    fun mark(commandLine: GeneralCommandLine) = commandLine.putUserData(KEY, true)
+    fun mark(commandLine: GeneralCommandLine) {
+        commandLine.putUserData(KEY, true)
+    }
 
     fun isMarked(commandLine: GeneralCommandLine): Boolean = commandLine.getUserData(KEY) == true
 }
@@ -81,12 +83,11 @@ class GeneralCommandLineRunner : DirenvProcessRunner {
             if (isMissingExecutable(e)) {
                 throw DirenvExecutableNotFoundException(executable, e)
             }
-            throw DirenvProcessFailedException("Failed to run $executable: ${e.message}", e)
+            throw DirenvProcessFailedException("Failed to run $executable: ${e.message.orEmpty()}", e)
         }
 
         return DirenvProcessResult(output.exitCode, output.stdout, output.stderr)
     }
-
 }
 
 /** True, when the failure chain indicates, the binary itself could not be located. */

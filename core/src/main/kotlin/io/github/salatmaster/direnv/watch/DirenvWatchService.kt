@@ -10,9 +10,12 @@ import io.github.salatmaster.direnv.DirenvService
 import io.github.salatmaster.direnv.direnv.DirenvWatch
 import io.github.salatmaster.direnv.settings.DirenvSettings
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.jetbrains.annotations.VisibleForTesting
 import java.nio.file.Path
 
 /**
@@ -63,12 +66,15 @@ class DirenvWatchService(
                 delay(POLL_INTERVAL_MS)
                 if (!DirenvSettings.getInstance(project).state.watchFiles) continue
 
-                val stale = registry.staleTargets()
+                // On IO because these are stat calls, and for a project in WSL or on a remote host
+                // each one is a round trip to that machine.
+                val stale = withContext(Dispatchers.IO) {
+                    // Rebaseline before reloading: a reload replaces the watch set anyway, and this
+                    // stops one change from being reported repeatedly if the reload fails.
+                    registry.staleTargets().also { if (it.isNotEmpty()) registry.rebaseline() }
+                }
                 if (stale.isEmpty()) continue
 
-                // Rebaseline first: reloading replaces the watch set anyway, and this stops one
-                // change from being reported repeatedly if the reload fails.
-                registry.rebaseline()
                 val service = DirenvService.getInstance(project)
                 for (target in stale) {
                     log.info("Reloading direnv environment for $target after a watched file changed")
@@ -89,8 +95,8 @@ class DirenvWatchService(
         if (targets.isEmpty()) {
             if (log.isDebugEnabled) {
                 log.debug(
-                    "No watched path among ${changed.size} changed: ${changed.take(4)} " +
-                        "| watching: ${registry.allWatchedPaths().take(4)}"
+                    "No watched path among ${changed.size} changed: ${changed.take(MAX_LOGGED_PATHS)} " +
+                        "| watching: ${registry.allWatchedPaths().take(MAX_LOGGED_PATHS)}"
                 )
             }
             return
@@ -99,7 +105,7 @@ class DirenvWatchService(
         scheduleReload(targets)
     }
 
-    /** Exposed for tests and for the reload action. */
+    @VisibleForTesting
     fun watchedPaths(): Set<Path> = registry.allWatchedPaths()
 
     private fun scheduleReload(targets: Set<Path>) {
@@ -155,6 +161,7 @@ class DirenvWatchService(
 
     companion object {
         private const val DEBOUNCE_MS = 500L
+        private const val MAX_LOGGED_PATHS = 4
 
         /** Cheap: a handful of stat calls. Fast enough that a terminal `direnv allow` feels live. */
         private const val POLL_INTERVAL_MS = 2_000L
