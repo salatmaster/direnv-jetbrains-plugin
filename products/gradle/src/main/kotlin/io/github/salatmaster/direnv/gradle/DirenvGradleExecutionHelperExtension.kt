@@ -12,6 +12,7 @@ import org.jetbrains.plugins.gradle.service.execution.GradleExecutionContext
 import org.jetbrains.plugins.gradle.service.project.GradleExecutionHelperExtension
 import org.jetbrains.plugins.gradle.settings.GradleExecutionSettings
 import java.nio.file.Path
+import java.util.concurrent.CancellationException
 
 /**
  * Injects the direnv environment into every Gradle execution: sync, Gradle task configurations,
@@ -71,6 +72,9 @@ class DirenvGradleExecutionHelperExtension : GradleExecutionHelperExtension {
             if (log.isDebugEnabled) {
                 log.debug("Injected ${entries.size} direnv variables into a Gradle execution in $workingDir")
             }
+        } catch (e: CancellationException) {
+            // The user stopped the sync while direnv was loading; it must stop, not go on without it.
+            throw e
         } catch (e: Exception) {
             // Throwing here would fail the Gradle execution outright; a missing environment must not.
             log.warn("Failed to inject the direnv environment into a Gradle execution", e)

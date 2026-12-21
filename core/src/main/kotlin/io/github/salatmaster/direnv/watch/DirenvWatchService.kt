@@ -10,9 +10,11 @@ import io.github.salatmaster.direnv.DirenvService
 import io.github.salatmaster.direnv.direnv.DirenvWatch
 import io.github.salatmaster.direnv.settings.DirenvSettings
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.nio.file.Path
 
 /**
@@ -63,12 +65,15 @@ class DirenvWatchService(
                 delay(POLL_INTERVAL_MS)
                 if (!DirenvSettings.getInstance(project).state.watchFiles) continue
 
-                val stale = registry.staleTargets()
+                // On IO because these are stat calls, and for a project in WSL or on a remote host
+                // each one is a round trip to that machine.
+                val stale = withContext(Dispatchers.IO) {
+                    // Rebaseline before reloading: a reload replaces the watch set anyway, and this
+                    // stops one change from being reported repeatedly if the reload fails.
+                    registry.staleTargets().also { if (it.isNotEmpty()) registry.rebaseline() }
+                }
                 if (stale.isEmpty()) continue
 
-                // Rebaseline first: reloading replaces the watch set anyway, and this stops one
-                // change from being reported repeatedly if the reload fails.
-                registry.rebaseline()
                 val service = DirenvService.getInstance(project)
                 for (target in stale) {
                     log.info("Reloading direnv environment for $target after a watched file changed")

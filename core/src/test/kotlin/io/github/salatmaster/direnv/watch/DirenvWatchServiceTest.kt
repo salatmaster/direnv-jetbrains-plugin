@@ -12,6 +12,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
 import java.nio.file.Paths
+import java.nio.file.attribute.FileTime
 import org.assertj.core.api.Assertions.assertThat
 
 class DirenvWatchServiceTest : DirenvLightTestCase() {
@@ -157,6 +158,19 @@ class DirenvWatchServiceTest : DirenvLightTestCase() {
 
         assertThat(runner.invocations).withFailMessage("the poll reloaded although nothing changed")
             .hasSize(before)
+    }
+
+    fun `test the poll reloads after a watched file changes on disk`() = runBlocking<Unit> {
+        // No VFS event is involved: this is the only way an approval given in a terminal gets here.
+        val lock = workDir.resolve("polled.lock")
+        runner.respondTo("export", DirenvProcessResult(0, exportWith(lock.toString()), ""))
+        service.load(workDir, force = true)
+        val before = runner.invocations.size
+
+        Files.setLastModifiedTime(lock, FileTime.fromMillis(0))
+        delay(POLL_PLUS_MARGIN_MS)
+
+        assertThat(runner.invocations).withFailMessage("the poll missed a changed file").hasSizeGreaterThan(before)
     }
 
     private companion object {
