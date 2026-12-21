@@ -1,6 +1,7 @@
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 
 plugins {
     id("org.jetbrains.intellij.platform")
@@ -17,7 +18,12 @@ val pluginVersion = providers.environmentVariable("PLUGIN_VERSION")
 
 version = pluginVersion.get()
 
-kotlin { jvmToolchain(21) }
+// IDEA 2026.3 targets Java 25. NO_COMPATIBILITY avoids generating synthetic DefaultImpls bridges
+// in classes implementing platform interfaces that carry deprecated default methods.
+kotlin {
+    jvmToolchain(25)
+    compilerOptions { jvmDefault = JvmDefaultMode.NO_COMPATIBILITY }
+}
 
 listOf(configurations.runtimeClasspath, configurations.testRuntimeClasspath).forEach { cfg ->
     cfg.configure {
@@ -30,7 +36,7 @@ listOf(configurations.runtimeClasspath, configurations.testRuntimeClasspath).for
 
 dependencies {
     intellijPlatform {
-        create(IntelliJPlatformType.IntellijIdeaCommunity, providers.gradleProperty("platformVersion")) {
+        create(IntelliJPlatformType.IntellijIdea, providers.gradleProperty("platformVersion")) {
             useInstaller = false
         }
         pluginComposedModule(implementation(project(":core")))
@@ -96,18 +102,11 @@ intellijPlatform {
     }
     pluginVerification {
         ides {
-            // Community is the compile target and the lowest common denominator.
-            create(IntelliJPlatformType.IntellijIdeaCommunity, providers.gradleProperty("platformVersion"))
-            // PyCharm Community has no Java plugin, so this proves the optional product modules
-            // really are optional and the plugin loads in IDEs beyond IDEA.
-            create(IntelliJPlatformType.PyCharmCommunity, providers.gradleProperty("platformVersion"))
-            // Ultimate is the only IDE here that bundles JavaScript, so it is the only one that
-            // exercises the Node module rather than skipping it as unavailable. It bundles the Go
-            // plugin too, which is what exercises the Go module. GoLand itself is no better a check
-            // and a worse one: the verifier fetches the Gradle plugin from the Marketplace for it,
-            // and then reports the JDK suggester's classes as unresolved, although direnv-java.xml
-            // cannot load in an IDE without com.intellij.java.
+            // Unified IDEA bundles Java, JavaScript, Go, Gradle, Maven and Terminal.
             create(IntelliJPlatformType.IntellijIdea, providers.gradleProperty("platformVersion"))
+            // PyCharm has no Java plugin, so this proves the optional product modules really are
+            // optional and the plugin loads in IDEs beyond IDEA.
+            create(IntelliJPlatformType.PyCharm, providers.gradleProperty("platformVersion"))
             // RustRover bundles the Rust plugin, so it is the only one that exercises the Rust module.
             create(IntelliJPlatformType.RustRover, providers.gradleProperty("platformVersion"))
         }

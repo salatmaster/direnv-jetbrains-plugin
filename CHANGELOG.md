@@ -15,6 +15,11 @@ All notable changes to this plugin are documented here. The format follows
   lets shells that already run the direnv hook load `.envrc` themselves and keeps `.envrc` secrets
   out of `idea.log`.
 
+### Changed
+
+- Minimum supported IDE version raised to 2026.3 (`sinceBuild = 263`), matching the 2026.3.2
+  platform target and Java 25 runtime.
+
 [#42]: https://github.com/salatmaster/direnv-jetbrains-plugin/issues/42
 
 ## [0.4.1] - 2026-11-06

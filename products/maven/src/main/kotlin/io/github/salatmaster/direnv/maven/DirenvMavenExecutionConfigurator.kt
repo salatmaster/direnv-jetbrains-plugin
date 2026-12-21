@@ -31,10 +31,10 @@ class DirenvMavenExecutionConfigurator : MavenExecutionConfiguratorProvider {
 
     override fun createConfigurator(
         environment: ExecutionEnvironment,
-        configuration: MavenRunConfiguration,
+        myConfiguration: MavenRunConfiguration,
     ): MavenExecutionConfigurator = object : MavenExecutionConfigurator {
         override fun configureParameters(env: MutableMap<String, String>, parametersList: ParametersList) =
-            inject(configuration, env)
+            inject(myConfiguration, env)
     }
 
     private fun inject(configuration: MavenRunConfiguration, env: MutableMap<String, String>) {
@@ -51,6 +51,7 @@ class DirenvMavenExecutionConfigurator : MavenExecutionConfiguratorProvider {
             // as this JVM names it — the IDE maps it to the target machine itself — so Paths.get is
             // the right reading here, unlike for anything direnv reports.
             val workingDir = configuration.runnerParameters.workingDirPath
+                .takeIf { it.isNotBlank() }
                 ?.let { runCatching { Paths.get(it) }.getOrNull() }
                 ?: DirenvMachine.projectDir(project)
             if (workingDir == null) {
